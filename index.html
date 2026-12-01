@@ -64,6 +64,16 @@ const ADS={
   gate:{enabled:false,seconds:15,title:'ดูโฆษณาสั้นๆ เพื่อปลดล็อกการสร้างคลิป 1 ครั้ง',snippet:``,w:300,h:250,img:'',href:'',run:null},
   sitewide:[]
 };
+
+/* สถิติผู้เข้าชม
+   วิธีที่ 1 (ง่ายสุด แนะนำ): ในหน้า Cloudflare เปิดโปรเจกต์ Pages > Metrics > Enable (Web Analytics) แล้ว Deploy ใหม่ 1 ครั้ง ไม่ต้องแก้ไฟล์นี้
+   วิธีที่ 2: ใส่ token ของ Web Analytics ใน cfToken แล้วโปรแกรมจะโหลดสคริปต์นับให้เอง (อย่าใช้ 2 วิธีพร้อมกัน จะนับซ้ำ)
+   เปิดหน้าสรุปของเจ้าของเว็บได้ที่ ลิงก์เว็บของคุณ + #admin เช่น https://ชื่อเว็บ.pages.dev/#admin */
+const ANALYTICS={
+  cfToken:'',
+  dashboardUrl:'https://dash.cloudflare.com/?to=/:account/web-analytics',
+  adsUrl:''             /* ลิงก์หน้าสถิติโฆษณาของเครือข่ายโฆษณา (ไม่ใส่ก็ได้) */
+};
 </script>
 
 <!-- ############################################################################
@@ -1026,7 +1036,7 @@ function openPrivacy(){
   openModal('privacyModal',`<h3 style="margin:0 0 8px">นโยบายความเป็นส่วนตัว</h3>
 <p class="note">${esc(SITE.name)} — หน้านี้อธิบายว่าเว็บเก็บและส่งข้อมูลอะไรบ้าง</p>
 <p><b>1) ข้อมูลของคุณ</b><br>เว็บนี้ไม่มีเซิร์ฟเวอร์ของเราเก็บข้อมูลผู้ใช้ API key ที่คุณกรอกจะถูกเก็บไว้ในเบราว์เซอร์ของคุณเอง (localStorage) และส่งตรงไปยัง Google (Gemini API) เท่านั้น หัวข้อและบทที่สร้างจะถูกส่งให้ Google ประมวลผลตามเงื่อนไขของ Google คุณลบข้อมูลได้ด้วยการล้างข้อมูลเว็บไซต์ในเบราว์เซอร์</p>
-<p><b>2) บริการภายนอกที่เว็บเรียกใช้</b><br>Google (Gemini API, Google Fonts), Esri (ภาพดาวเทียม), OpenStreetMap (Nominatim และ Overpass สำหรับขอบเขตพื้นที่), Wikimedia Commons (รูปภาพ), flagcdn (ธง), jsDelivr (ไลบรารี) และ Cloudflare (โฮสต์เว็บ ซึ่งอาจบันทึกสถิติการเข้าชมทั่วไป) แต่ละบริการอาจเห็นที่อยู่ IP ของคุณตามนโยบายของเขา</p>
+<p><b>2) บริการภายนอกที่เว็บเรียกใช้</b><br>Google (Gemini API, Google Fonts), Esri (ภาพดาวเทียม), OpenStreetMap (Nominatim และ Overpass สำหรับขอบเขตพื้นที่), Wikimedia Commons (รูปภาพ), flagcdn (ธง), jsDelivr (ไลบรารี) และ Cloudflare (โฮสต์เว็บและสถิติผู้เข้าชมด้วย Cloudflare Web Analytics ซึ่งตามที่ Cloudflare ระบุไม่เก็บข้อมูลส่วนบุคคลของผู้เข้าชม) แต่ละบริการอาจเห็นที่อยู่ IP ของคุณตามนโยบายของเขา</p>
 <p><b>3) โฆษณา</b><br>เว็บนี้อาจแสดงโฆษณาจากเครือข่ายโฆษณาบุคคลที่สาม (เช่น Adsterra) ซึ่งอาจใช้คุกกี้หรือรหัสอุปกรณ์เพื่อแสดงโฆษณา โปรดดูนโยบายของเครือข่ายนั้น คุณปิดการติดตามหรือบล็อกโฆษณาได้ในเบราว์เซอร์</p>
 <p><b>4) การสนับสนุน</b><br>การโอนผ่านพร้อมเพย์ทำที่แอปธนาคารของคุณ เว็บนี้ไม่เก็บข้อมูลบัญชีของคุณ</p>
 ${ct}`);
@@ -1057,7 +1067,7 @@ $('go').onclick=async()=>{
     step(3);buildTimeline(V);
     log('ความยาวคลิป '+Math.round(total)+' วินาที '+beats.length+' บีต');
     await prefetch();
-    step(4);draw(0);fillPost();showBanner();
+    step(4);draw(0);fillPost();showBanner();countClip();
     log('เสร็จแล้ว กด "เล่นตัวอย่าง" หรือ "บันทึก MP4"');
     $('play').disabled=$('exp').disabled=$('cov').disabled=false;
   }catch(e){log('เกิดข้อผิดพลาด: '+e.message,1)}
@@ -1200,6 +1210,39 @@ function showCap(){
   else{el.className='cap bad';el.textContent='⚠ เครื่องนี้เรนเดอร์แบบเร็วไม่ได้ ต้องใช้การอัดสด (ใช้เวลาเท่าความยาวคลิป และห้ามสลับแท็บ ไม่งั้นภาพค้าง) เหตุผล: '+CAP.why}
 }
 probe().then(showCap);
+</script>
+
+<!-- ############################################################################
+     4.12 สถิติผู้เข้าชม + หน้าสรุปสำหรับเจ้าของเว็บ (เปิดด้วย #admin)
+     ############################################################################ -->
+<script>
+/* โหลดตัวนับของ Cloudflare Web Analytics ถ้าใส่ token ไว้ใน ANALYTICS.cfToken */
+function loadBeacon(){
+  if(!ANALYTICS.cfToken)return false;
+  const s=document.createElement('script');s.defer=true;s.src='https://static.cloudflareinsights.com/beacon.min.js';
+  s.setAttribute('data-cf-beacon',JSON.stringify({token:ANALYTICS.cfToken}));document.body.appendChild(s);return true;
+}
+loadBeacon();
+/* นับจำนวนคลิปที่สร้างเสร็จ "ในเบราว์เซอร์เครื่องนี้" (เก็บในเครื่องผู้ใช้ ไม่ส่งไปที่ไหน) */
+function countClip(){
+  try{localStorage.setItem('stat_clips',(+localStorage.getItem('stat_clips')||0)+1);localStorage.setItem('stat_last',new Date().toISOString())}catch(e){}
+}
+function openAdmin(){
+  const slot=n=>{const c=ADS.slots[n];return n+': '+(!c.enabled?'ปิด':(c.snippet&&c.snippet.trim()||c.img)?'เปิด (ใส่โค้ดแล้ว)':'เปิด แต่ยังไม่ได้ใส่โค้ดโฆษณา')};
+  let clips=0,last='';try{clips=+localStorage.getItem('stat_clips')||0;last=localStorage.getItem('stat_last')||''}catch(e){}
+  const warn=[];
+  if(ADS.enabled&&ADS.preview)warn.push('ADS.preview ยังเป็น true (ผู้ใช้จะเห็นกรอบจองที่โฆษณา) ตั้งเป็น false ตอนใช้จริง');
+  if(!ANALYTICS.cfToken)warn.push('ไม่ได้ใส่ cfToken: ต้องเปิด Web Analytics ในโปรเจกต์ Pages (Metrics > Enable) ไม่เช่นนั้นจะไม่มีตัวนับ');
+  openModal('adminModal',`<h3 style="margin:0 0 8px">หน้าสรุปสำหรับเจ้าของเว็บ</h3>
+<p class="note">หน้านี้ไม่ใช่หน้าลับ แต่ตัวเลขผู้เข้าชมจริงอยู่หลังการล็อกอิน Cloudflare ของคุณเท่านั้น</p>
+<p><a class="btnlink" target="_blank" rel="noopener" href="${esc(ANALYTICS.dashboardUrl)}">เปิดสถิติผู้เข้าชม (Cloudflare)</a>${ANALYTICS.adsUrl?' <a class="btnlink" target="_blank" rel="noopener" href="'+esc(ANALYTICS.adsUrl)+'">สถิติโฆษณา</a>':''}</p>
+<p class="note">ในหน้า Cloudflare ดูได้ว่ามีผู้เข้าชม (visitors) กี่คน เปิดหน้ากี่ครั้ง (page views) มาจากประเทศไหน ใช้อุปกรณ์อะไร ข้อมูลอาจขึ้นช้าหลายนาที และคนที่ใช้โปรแกรมบล็อกโฆษณาอาจไม่ถูกนับ</p>
+<p><b>สถานะการตั้งค่า</b><br>โฆษณา: ${ADS.enabled?'เปิด':'ปิด'}<br>${['top','result','bottom'].map(slot).join('<br>')}<br>ดูโฆษณาก่อนสร้างคลิป (gate): ${ADS.gate.enabled?'เปิด '+ADS.gate.seconds+' วินาที':'ปิด'}<br>ปุ่มโดเนท: ${DONATE.enabled?'เปิด':'ปิด'}</p>
+<p><b>คลิปที่สร้างเสร็จในเบราว์เซอร์เครื่องนี้</b><br>${clips} คลิป${last?' (ล่าสุด '+esc(new Date(last).toLocaleString('th-TH'))+')':''}</p>
+${warn.length?'<p style="color:var(--amber)"><b>ควรแก้</b><br>'+warn.map(esc).join('<br>')+'</p>':''}`);
+}
+if(location.hash==='#admin')openAdmin();
+window.addEventListener('hashchange',()=>{if(location.hash==='#admin')openAdmin()});
 </script>
 
 <!-- ############################################################################
