@@ -73,9 +73,11 @@ const ADS={
     'params' : {}
   };
 <\/script>
-<script data-cfasync="true" src="https://bauval.org/22/a36bc992e604288b29d7bf6f997ca431"><\/script>`,w:300,h:250,img:'',href:'',alt:'โฆษณา'},
+<script data-cfasync="false" src="https://bauval.org/22/a36bc992e604288b29d7bf6f997ca431"><\/script>`,w:300,h:250,img:'',href:'',alt:'โฆษณา'},
     bottom:{enabled:false,snippet:``,w:728,h:90, img:'',href:'',alt:'โฆษณา',mobile:{snippet:``,w:320,h:50,img:'',href:''}},
-    left:  {enabled:false,snippet:`<script>
+    /* แบนเนอร์แนวตั้งซ้าย/ขวา (ขนาดมาตรฐาน 160x600) โชว์เฉพาะจอกว้างตั้งแต่ 1320px ขึ้นไป และลอยตามตอนเลื่อนหน้า
+       จอแคบ/มือถือจะไม่โหลดโฆษณานี้เลย (ไม่นับ impression เปล่า) ควรสร้างโซนแยกกัน 2 โซนใน Adsterra */
+    left:  {enabled:true,snippet:`<script>
   atOptions = {
     'key' : '78ee69eaebe6c1cee317be43d3e5bbad',
     'format' : 'iframe',
@@ -84,17 +86,8 @@ const ADS={
     'params' : {}
   };
 <\/script>
-<script data-cfasync="true" src="https://bauval.org/22/78ee69eaebe6c1cee317be43d3e5bbad"><\/script>`,w:160,h:600,img:'',href:'',alt:'โฆษณา'},
-    right: {enabled:false,snippet:`<script>
-  atOptions = {
-    'key' : '78ee69eaebe6c1cee317be43d3e5bbad',
-    'format' : 'iframe',
-    'height' : 600,
-    'width' : 160,
-    'params' : {}
-  };
-<\/script>
-<script data-cfasync="false" src="https://bauval.org/22/78ee69eaebe6c1cee317be43d3e5bbad"><\/script>`,w:160,h:600,img:'',href:'',alt:'โฆษณา'}
+<script data-cfasync="false" src="https://bauval.org/22/78ee69eaebe6c1cee317be43d3e5bbad"><\/script>`,w:160,h:600,img:'',href:'',alt:'โฆษณา'},
+    right: {enabled:false,snippet:``,w:160,h:600,img:'',href:'',alt:'โฆษณา'}
   },
   gate:{enabled:false,seconds:15,title:'ดูโฆษณาสั้นๆ เพื่อปลดล็อกการสร้างคลิป 1 ครั้ง',snippet:``,w:300,h:250,img:'',href:'',run:null},
   sitewide:[]
