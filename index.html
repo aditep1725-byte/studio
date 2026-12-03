@@ -3,6 +3,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Map Story Studio – ทำคลิปเล่าเรื่องบนแผนที่ดาวเทียม</title>
 <meta name="description" content="เครื่องมือทำคลิปแนวตั้งเล่าเรื่องบนแผนที่ดาวเทียม พร้อมเส้นทาง รูปจริง และเสียงพากย์ไทย ใช้ API key Gemini ของคุณเอง">
+<meta property="og:title" content="Map Story Studio – ทำคลิปเล่าเรื่องบนแผนที่ดาวเทียม">
+<meta property="og:description" content="ใส่หัวข้อเดียว ได้คลิปแนวตั้งพร้อมเส้นทาง รูปจริง และเสียงพากย์ไทย ใช้ API key Gemini ของคุณเอง">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0b1822">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%97%BA%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <!-- ถ้า Adsterra ให้ meta สำหรับยืนยันเว็บ วางไว้ตรงนี้ -->
 
@@ -23,6 +27,8 @@ const SITE={
 
 /* แผนที่ดาวเทียม: ถ้าจะหารายได้จากเว็บ ควรตรวจเงื่อนไขของผู้ให้บริการภาพก่อน
    เปลี่ยนแหล่งภาพได้ที่ tileUrl ({z} {x} {y} คือตำแหน่งที่โปรแกรมแทนให้) */
+/* ตัวอย่างถ้าจะใช้คีย์ของ Esri (สมัครบัญชีนักพัฒนาฟรี แล้วตั้งให้คีย์ใช้ได้เฉพาะโดเมนของคุณ) ควรอ่านเงื่อนไขล่าสุดของ Esri ก่อนใช้:
+   tileUrl:'https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token=คีย์ของคุณ' */
 const MAP={
   tileUrl:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
   credit:'ภาพดาวเทียม: Esri, Maxar, Earthstar Geographics'
@@ -68,15 +74,19 @@ const ADS={
   };
 <\/script>
 <script data-cfasync="false" src="https://bauval.org/22/a36bc992e604288b29d7bf6f997ca431"><\/script>`,w:300,h:250,img:'',href:'',alt:'โฆษณา'},
-    bottom:{enabled:false,snippet:``,w:728,h:90, img:'',href:'',alt:'โฆษณา',mobile:{snippet:``,w:320,h:50,img:'',href:''}}
+    bottom:{enabled:false,snippet:``,w:728,h:90, img:'',href:'',alt:'โฆษณา',mobile:{snippet:``,w:320,h:50,img:'',href:''}},
+    /* แบนเนอร์แนวตั้งซ้าย/ขวา (ขนาดมาตรฐาน 160x600) โชว์เฉพาะจอกว้างตั้งแต่ 1320px ขึ้นไป และลอยตามตอนเลื่อนหน้า
+       จอแคบ/มือถือจะไม่โหลดโฆษณานี้เลย (ไม่นับ impression เปล่า) ควรสร้างโซนแยกกัน 2 โซนใน Adsterra */
+    left:  {enabled:false,snippet:``,w:160,h:600,img:'',href:'',alt:'โฆษณา'},
+    right: {enabled:false,snippet:``,w:160,h:600,img:'',href:'',alt:'โฆษณา'}
   },
   gate:{enabled:false,seconds:15,title:'ดูโฆษณาสั้นๆ เพื่อปลดล็อกการสร้างคลิป 1 ครั้ง',snippet:``,w:300,h:250,img:'',href:'',run:null},
   sitewide:[]
 };
 
 /* สถิติผู้เข้าชม
-   วิธีที่ 1 (ง่ายสุด แนะนำ): ในหน้า Cloudflare เปิดโปรเจกต์ Pages > Metrics > Enable (Web Analytics) แล้ว Deploy ใหม่ 1 ครั้ง ไม่ต้องแก้ไฟล์นี้
-   วิธีที่ 2: ใส่ token ของ Web Analytics ใน cfToken แล้วโปรแกรมจะโหลดสคริปต์นับให้เอง (อย่าใช้ 2 วิธีพร้อมกัน จะนับซ้ำ)
+   วิธีที่ 1 (เฉพาะโปรเจกต์ Pages): Workers & Pages > โปรเจกต์ > Metrics > Enable (Web Analytics) แล้ว Deploy ใหม่ ไม่ต้องแก้ไฟล์นี้
+   วิธีที่ 2 (ใช้กับเว็บ workers.dev ได้): ใส่ token ของ Web Analytics ใน cfToken แล้วโปรแกรมจะโหลดสคริปต์นับให้เอง (อย่าใช้ 2 วิธีพร้อมกัน จะนับซ้ำ)
    เปิดหน้าสรุปของเจ้าของเว็บได้ที่ ลิงก์เว็บของคุณ + #admin เช่น https://ชื่อเว็บ.pages.dev/#admin */
 const ANALYTICS={
   cfToken:'e56321abca9346a096a130db7019d217',
@@ -142,6 +152,11 @@ footer a{color:var(--mute)}
 .page h2{color:var(--amber);font-size:18px;margin-top:26px}
 .page a{color:var(--blue)}
 
+/* แบนเนอร์แนวตั้งสองข้าง: ใช้เมื่อจอกว้างพอ (>=1320px) โดยบีบเนื้อหากลางเหลือ 960px */
+.rail{position:fixed;top:90px;width:160px;z-index:5;text-align:center}
+.rail-l{left:calc(50% - 656px)}
+.rail-r{right:calc(50% - 656px)}
+.rails-on header,.rails-on main,.rails-on .adslot,.rails-on footer{max-width:960px}
 .adslot{max-width:1040px;margin:0 auto;padding:6px 20px;text-align:center}
 </style>
 </head><body>
@@ -155,6 +170,8 @@ footer a{color:var(--mute)}
   <p class="sub">ใส่หัวข้อเดียว ได้คลิปเล่าเรื่องบนแผนที่ดาวเทียม มีเส้นทาง รูปจริง และเสียงพากย์ไทยต่อเนื่อง</p>
   </div><button id="donateBtn" class="alt" hidden></button></div>
 </header>
+<div class="rail rail-l" id="ad-left" hidden></div>
+<div class="rail rail-r" id="ad-right" hidden></div>
 <div class="adslot" id="ad-top" hidden></div>
 <main>
 <section>
@@ -966,7 +983,8 @@ document.querySelectorAll('[data-c]').forEach(bt=>bt.onclick=async()=>{
      ############################################################################ -->
 <script>
 /* โฆษณา + ปุ่มโดเนท + นโยบายความเป็นส่วนตัว (ค่าตั้งอยู่ในส่วนที่ 1) */
-const AD_IDS={top:'ad-top',result:'adBanner',bottom:'ad-bottom'};
+const AD_IDS={top:'ad-top',result:'adBanner',bottom:'ad-bottom',left:'ad-left',right:'ad-right'};
+const RAIL_MIN=1320;
 function pickCfg(c){
   return(window.innerWidth<700&&c.mobile&&(c.mobile.snippet&&c.mobile.snippet.trim()||c.mobile.img))?Object.assign({},c,c.mobile):c;
 }
@@ -1000,6 +1018,21 @@ function showBanner(){
   showSlot('result');
 }
 ['top','bottom'].forEach(showSlot);
+/* โฆษณาแนวตั้งซ้าย/ขวา: โหลดเฉพาะจอกว้าง ถ้าจอแคบลงจะถอดออก */
+function railsRefresh(){
+  const wide=ADS.enabled&&window.innerWidth>=RAIL_MIN;
+  let any=false;
+  ['left','right'].forEach(n=>{
+    const c=ADS.slots[n],el=$(AD_IDS[n]);if(!el||!c)return;
+    const want=wide&&c.enabled;
+    if(want&&!el._rail){showSlot(n);el._rail=el.hidden===false}
+    else if(!want&&el._rail){el.innerHTML='';el.hidden=true;el._rail=false}
+    if(el._rail)any=true;
+  });
+  document.body.classList.toggle('rails-on',any);
+}
+window.addEventListener('resize',()=>{clearTimeout(window.__railT);window.__railT=setTimeout(railsRefresh,250)});
+railsRefresh();
 function adGate(){
   const g=ADS.gate;if(!ADS.enabled||!g.enabled)return Promise.resolve(true);
   if(typeof g.run==='function')return Promise.resolve().then(()=>g.run()).then(()=>true,e=>{log('ยังไม่ได้ดูโฆษณาจนจบ: '+(e&&e.message||'ยกเลิก'),1);return false});
@@ -1246,7 +1279,7 @@ function openAdmin(){
 <p class="note">หน้านี้ไม่ใช่หน้าลับ แต่ตัวเลขผู้เข้าชมจริงอยู่หลังการล็อกอิน Cloudflare ของคุณเท่านั้น</p>
 <p><a class="btnlink" target="_blank" rel="noopener" href="${esc(ANALYTICS.dashboardUrl)}">เปิดสถิติผู้เข้าชม (Cloudflare)</a>${ANALYTICS.adsUrl?' <a class="btnlink" target="_blank" rel="noopener" href="'+esc(ANALYTICS.adsUrl)+'">สถิติโฆษณา</a>':''}</p>
 <p class="note">ในหน้า Cloudflare ดูได้ว่ามีผู้เข้าชม (visitors) กี่คน เปิดหน้ากี่ครั้ง (page views) มาจากประเทศไหน ใช้อุปกรณ์อะไร ข้อมูลอาจขึ้นช้าหลายนาที และคนที่ใช้โปรแกรมบล็อกโฆษณาอาจไม่ถูกนับ</p>
-<p><b>สถานะการตั้งค่า</b><br>โฆษณา: ${ADS.enabled?'เปิด':'ปิด'}<br>${['top','result','bottom'].map(slot).join('<br>')}<br>ดูโฆษณาก่อนสร้างคลิป (gate): ${ADS.gate.enabled?'เปิด '+ADS.gate.seconds+' วินาที':'ปิด'}<br>ปุ่มโดเนท: ${DONATE.enabled?'เปิด':'ปิด'}</p>
+<p><b>สถานะการตั้งค่า</b><br>โฆษณา: ${ADS.enabled?'เปิด':'ปิด'}<br>${['top','result','bottom','left','right'].map(slot).join('<br>')}<br><span class="note">(left/right แสดงเฉพาะจอกว้าง ≥ ${RAIL_MIN}px)</span><br>ดูโฆษณาก่อนสร้างคลิป (gate): ${ADS.gate.enabled?'เปิด '+ADS.gate.seconds+' วินาที':'ปิด'}<br>ปุ่มโดเนท: ${DONATE.enabled?'เปิด':'ปิด'}</p>
 <p><b>คลิปที่สร้างเสร็จในเบราว์เซอร์เครื่องนี้</b><br>${clips} คลิป${last?' (ล่าสุด '+esc(new Date(last).toLocaleString('th-TH'))+')':''}</p>
 ${warn.length?'<p style="color:var(--amber)"><b>ควรแก้</b><br>'+warn.map(esc).join('<br>')+'</p>':''}`);
 }
